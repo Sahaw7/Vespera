@@ -7,13 +7,12 @@ void FaceShape::setTarget(float centerX, float centerY, float w, float h)
     targetY = centerY;
     targetWidth = w;
     targetHeight = h;
-    offsetX = offsetY = 0;
 }
 
 void FaceShape::snapToTarget()
 {
-    x = targetX + offsetX;
-    y = targetY + offsetY;
+    x = targetX;
+    y = targetY;
     width = targetWidth;
     height = targetHeight;
 }
@@ -23,15 +22,15 @@ void FaceShape::advance(bool closing)
     // За кадр проходим четверть оставшегося пути к цели
     constexpr float easing = 0.25f;
     const float nextHeight = closing ? 2 : targetHeight;
-    x += (targetX + offsetX - x) * easing;
-    y += (targetY + offsetY - y) * easing;
+    x += (targetX - x) * easing;
+    y += (targetY - y) * easing;
     width += (targetWidth - width) * easing;
     height += (nextHeight - height) * easing;
 }
 
 void FaceAnimation::begin()
 {
-    lastActionTime = lastBlinkTime = millis();
+    turnStarted = lastEmotionTime = lastBlinkTime = millis();
     setEmotion(NEUTRAL);
     leftEye.snapToTarget();
     rightEye.snapToTarget();
@@ -79,17 +78,47 @@ void FaceAnimation::setEmotion(Emotion next)
     }
 }
 
-void FaceAnimation::shiftGaze()
+static float smoothStep(float progress)
 {
-    const float dx = random(-12, 13);
-    const float dy = random(-8, 9);
-    leftEye.offsetX = rightEye.offsetX = dx;
-    leftEye.offsetY = rightEye.offsetY = dy;
-    mouth.offsetX = dx * 0.5f;
+    return progress * progress * (3.0f - 2.0f * progress);
+}
+
+void FaceAnimation::updateHeadPose(unsigned long now)
+{
+    unsigned long age = now - turnStarted;
+    if (age >= turnInterval)
+    {
+        turnFrom = pose;
+        if (turnTo.yawDegrees != 0 && random(3) == 0)
+            turnTo = {};
+        else
+        {
+            turnTo.yawDegrees = random(8, 19) * (random(2) ? 1 : -1);
+            turnTo.pitchDegrees = random(-5, 6);
+        }
+        turnStarted = now;
+        turnInterval = random(1800, 3500);
+        age = 0;
+    }
+
+    // На большой поворот отводим больше времени, чтобы взгляд не перескакивал.
+    const float yawChange = turnTo.yawDegrees - turnFrom.yawDegrees;
+    const float pitchChange = turnTo.pitchDegrees - turnFrom.pitchDegrees;
+    const float angle = fmaxf(fabsf(yawChange), fabsf(pitchChange));
+    const float durationMs = 240.0f + 10.0f * angle;
+    if (age >= durationMs)
+    {
+        pose = turnTo;
+        return;
+    }
+    const float progress = smoothStep(age / durationMs);
+    pose.yawDegrees = turnFrom.yawDegrees + yawChange * progress;
+    pose.pitchDegrees = turnFrom.pitchDegrees + pitchChange * progress;
 }
 
 void FaceAnimation::updateBehavior(unsigned long now)
 {
+    updateHeadPose(now);
     if (!blinking && now - lastBlinkTime > blinkInterval)
     {
         blinking = true;
@@ -102,18 +131,11 @@ void FaceAnimation::updateBehavior(unsigned long now)
         lastBlinkTime = now;
     }
 
-    if (now - lastActionTime > actionInterval)
+    if (now - lastEmotionTime > emotionInterval)
     {
-        lastActionTime = now;
-        actionInterval = random(1500, 4000);
-        if (random(100) < 40)
-        {
-            shiftGaze();
-        }
-        else
-        {
-            setEmotion(static_cast<Emotion>(random(0, EMOTION_COUNT)));
-        }
+        lastEmotionTime = now;
+        emotionInterval = random(2500, 5500);
+        setEmotion(static_cast<Emotion>(random(0, EMOTION_COUNT)));
     }
 }
 

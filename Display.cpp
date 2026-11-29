@@ -1,12 +1,13 @@
 #include "Display.hpp"
 #include "Animation.hpp"
+#include "FaceProjection.hpp"
 #include "characters.hpp"
 #include "vespira_boot.hpp"
 #include <U8g2lib.h>
 #include <Wire.h>
 
-static constexpr int SCREEN_WIDTH = 128;
-static constexpr int SCREEN_HEIGHT = 64;
+static constexpr int SCREEN_WIDTH = FaceProjection::Width;
+static constexpr int SCREEN_HEIGHT = FaceProjection::Height;
 
 void Display::begin()
 {
@@ -104,6 +105,32 @@ void Display::drawLove(unsigned long age)
     display.sendBuffer();
 }
 
+void Display::drawAlien(const uint8_t* bitmap, const HeadPose& pose)
+{
+    // На всех кадрах лицо находится между двумя звёздами.
+    display.setClipWindow(20, 0, 110, SCREEN_HEIGHT);
+    display.drawXBMP(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, bitmap);
+    display.setMaxClipWindow();
+    FaceProjection::apply(display.getBufferPtr(), pose);
+
+    // Звёзды следуют за взглядом целиком. Справа есть запас в семь пикселей.
+    const int dx = constrain((int)lroundf(7.0f * pose.yawDegrees / 18.0f), -7, 7);
+    const int dy = lroundf(2.0f * pose.pitchDegrees / 5.0f);
+    struct Star { int left, top; };
+    constexpr Star stars[] = {{9, 17}, {110, 35}};
+    constexpr int starSize = 11;
+    for (const Star& star : stars)
+    {
+        for (int y = star.top; y < star.top + starSize; ++y)
+        {
+            const uint8_t* row = bitmap + y * (SCREEN_WIDTH / 8);
+            for (int x = star.left; x < star.left + starSize; ++x)
+                if (row[x / 8] & (1u << (x % 8)))
+                    display.drawPixel(x + dx, y + dy);
+        }
+    }
+}
+
 void Display::drawFace(const FaceAnimation& face, FaceStyle style)
 {
     display.clearBuffer();
@@ -111,7 +138,14 @@ void Display::drawFace(const FaceAnimation& face, FaceStyle style)
     {
         // У каждой эмоции два кадра: с открытыми и закрытыми глазами
         const int frame = ((style - PIXEL_PET) * EMOTION_COUNT + face.emotion) * 2 + face.blinking;
-        display.drawXBMP(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, characterFrames[frame]);
+        if (style == ALIEN)
+            drawAlien(characterFrames[frame], face.pose);
+        else
+        {
+            display.drawXBMP(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, characterFrames[frame]);
+            if (style != PIXEL_PET)
+                FaceProjection::apply(display.getBufferPtr(), face.pose);
+        }
     }
     else
     {
@@ -120,6 +154,7 @@ void Display::drawFace(const FaceAnimation& face, FaceStyle style)
         drawShape(face.mouth, style, false);
         if (style == CAT)
             drawCatEarsAndWhiskers();
+        FaceProjection::apply(display.getBufferPtr(), face.pose);
     }
     display.sendBuffer();
 }
