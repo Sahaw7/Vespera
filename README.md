@@ -30,4 +30,4 @@ XIAO ESP32S3                   SH1106 OLED
 
 ## Firmware
 
-Open `Vespera.ino` in the Arduino IDE, install the **U8g2** library, and select the **XIAO_ESP32S3** board. Set `OWNER_NAME` before uploading to each keychain (default `Dmitriy Rodichev`). Use the same `PAIR_CODE` on both.
+Open `Vespera.ino` in the Arduino IDE, install the **U8g2** library, and select the **XIAO_ESP32S3** board. Upload the same sketch to both keychains so they share the same `PAIR_CODE`.
