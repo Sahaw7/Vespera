@@ -1,6 +1,6 @@
 #pragma once
-// Кадры заставки 128×64 со звездой над горами
-static const uint8_t bootFrames[][1024] PROGMEM = {
+// 128×64 boot-screen frames showing a star above the mountains
+constexpr uint8_t BOOT_FRAMES[][1024] PROGMEM = {
   {
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
     0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,

@@ -2,7 +2,7 @@
 
 Vespera is a pair of pocket-sized keychains. Each one has a small OLED screen with an animated character and a single button.
 
-When the two keychains are nearby and connected, their LEDs blink twice every five seconds. The keychains talk directly to each other using ESP-NOW.
+The keychains talk directly to each other using ESP-NOW. Each LED blinks once per second while its keychain has a confirmed link. The LED stays off while searching and turns off when the link is lost.
 
 | Button gesture | Action |
 | --- | --- |
@@ -30,4 +30,4 @@ XIAO ESP32S3                   SH1106 OLED
 
 ## Firmware
 
-Open `Vespera.ino` in the Arduino IDE, install the **U8g2** library, and select the **XIAO_ESP32S3** board. Upload the same sketch to both keychains so they share the same `PAIR_CODE`.
+Keep the sketch in a folder named `vespera` and open `vespera.ino` in the Arduino IDE. Install the **U8g2** library and select the **XIAO_ESP32S3** board. Upload the same sketch to both keychains so they share the same `PAIR_CODE`.
