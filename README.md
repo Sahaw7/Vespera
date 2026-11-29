@@ -2,7 +2,7 @@
 
 Vespera is a pair of pocket-sized keychains. Each one has a small OLED screen with an animated character and a single button.
 
-The keychains talk directly to each other using ESP-NOW. Each LED blinks once per second while its keychain has a confirmed link. The LED stays off while searching and turns off when the link is lost.
+The keychains talk directly to each other using ESP-NOW. Each LED blinks once every five seconds while its keychain has a confirmed link. The LED stays off while searching and turns off when the link is lost.
 
 | Button gesture | Action |
 | --- | --- |

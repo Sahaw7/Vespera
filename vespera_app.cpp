@@ -9,8 +9,8 @@ constexpr unsigned long SERIAL_BAUD_RATE = 115200;
 constexpr unsigned long STARTUP_DELAY_MS = 250;
 constexpr unsigned long FRAME_INTERVAL_MS = 33;
 constexpr unsigned long LOVE_DURATION_MS = 5000;
-constexpr unsigned long NOTICE_DURATION_MS = 2500;
-constexpr unsigned long PAIR_LED_PERIOD_MS = 1000;
+constexpr unsigned long NOTICE_DURATION_MS = 5000;
+constexpr unsigned long PAIR_LED_PERIOD_MS = 5000;
 constexpr unsigned long PAIR_LED_ON_MS = 500;
 // Keep the existing namespace so saved settings remain available
 constexpr const char* SETTINGS_NAMESPACE = "vespira";
