@@ -1,8 +1,19 @@
-# Vespira
+# Vespera
 
-Vespira is a pair of pocket-sized keychains. Each one has a small OLED screen with an animated character and a single button.
+Vespera is a pair of pocket-sized keychains. Each one has a small OLED screen with an animated character and a single button.
 
-Tap the button to cycle through eight character styles. When the two keychains are nearby and connected, their LEDs blink twice every five seconds. Hold the button for about a second to show “love you” and hearts on both screens for three seconds. The keychains talk directly to each other using ESP-NOW.
+When the two keychains are nearby and connected, their LEDs blink twice every five seconds. The keychains talk directly to each other using ESP-NOW.
+
+| Button gesture | Action |
+| --- | --- |
+| Release before 1 second | Cycle through eight character styles. On the owner page, return to the current character. |
+| Release after 1 second and before 2 seconds | Open the static **Vespera** owner page. |
+| Release at 2 seconds and before 3 seconds | Keep the current screen. |
+| Hold for 3 seconds | Send one heart to the connected keychain. Both screens show “love you” for five seconds. The sender then returns to its character. |
+
+If the other keychain is out of range (E01) or delivery is unconfirmed (E02), the sender shows “Oops... Love finds you” and returns to the previous screen after a few seconds.
+
+Hearts can still arrive while the owner page is open. The page returns when the incoming love message ends.
 
 ## Wiring
 
@@ -19,4 +30,4 @@ XIAO ESP32S3                   SH1106 OLED
 
 ## Firmware
 
-Open `Vespira.ino` in the Arduino IDE, install the **U8g2** library, and select the **XIAO_ESP32S3** board. Upload the same sketch to both keychains so they share the same `PAIR_CODE`.
+Open `Vespera.ino` in the Arduino IDE, install the **U8g2** library, and select the **XIAO_ESP32S3** board. Set `OWNER_NAME` before uploading to each keychain (default `Dmitriy Rodichev`). Use the same `PAIR_CODE` on both.

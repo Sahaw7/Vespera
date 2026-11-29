@@ -5,7 +5,8 @@ enum class ButtonAction
 {
     None,
     Short,
-    Long
+    OwnerPage,
+    Love
 };
 class StyleButton
 {
@@ -18,5 +19,5 @@ private:
     int stableReading = HIGH;
     unsigned long changedAt = 0;
     unsigned long pressedAt = 0;
-    bool held = false;
+    bool loveTriggered = false;
 };

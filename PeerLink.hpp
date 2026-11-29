@@ -1,10 +1,18 @@
 #pragma once
 #include <Arduino.h>
 #include <esp_now.h>
-enum class PairEvent
+
+enum class HeartDelivery
 {
     None,
-    Love
+    Delivered,
+    Undelivered
+};
+
+struct PairEvent
+{
+    bool receivedHeart = false;
+    HeartDelivery delivery = HeartDelivery::None;
 };
 class PeerLink
 {
@@ -38,5 +46,5 @@ private:
 
     void transmit(bool reply);
     void forgetPeer();
-    PairEvent accept(const Reception& rx, unsigned long now);
+    void accept(const Reception& rx, unsigned long now, PairEvent& event);
 };

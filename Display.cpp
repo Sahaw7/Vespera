@@ -1,7 +1,8 @@
 #include "Display.hpp"
 #include "FaceProjection.hpp"
 #include "characters.hpp"
-#include "vespira_boot.hpp"
+#include "vespera_scene.hpp"
+#include "vespera_boot.hpp"
 #include <U8g2lib.h>
 #include <Wire.h>
 
@@ -27,6 +28,7 @@ void Display::showBootScreen(const char* version)
     {
         display.clearBuffer();
         display.drawXBMP(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, bootFrames[i]);
+        display.drawXBMP(109, 4, VESPERA_MOON_WIDTH, VESPERA_MOON_HEIGHT, vesperaMoon);
         display.drawStr(versionX, SCREEN_HEIGHT - 1, version);
         display.sendBuffer();
 
@@ -35,6 +37,21 @@ void Display::showBootScreen(const char* version)
         if (elapsed < frameEnd)
             delay(frameEnd - elapsed);
     }
+}
+
+void Display::drawOwnerPage(const char* owner)
+{
+    display.clearBuffer();
+    display.drawXBMP(0, 15, SCREEN_WIDTH, 49, vesperaScene);
+    display.drawXBMP(73, 19, VESPERA_MOON_WIDTH, VESPERA_MOON_HEIGHT, vesperaMoon);
+
+    display.drawDisc(3, 2, 1);
+    display.drawRBox(0, 5, 7, 3, 1);
+    display.setFont(u8g2_font_5x8_t_cyrillic);
+    display.setClipWindow(9, 0, SCREEN_WIDTH, 9);
+    display.drawUTF8(10, 7, owner);
+    display.setMaxClipWindow();
+    display.sendBuffer();
 }
 
 void Display::drawShape(const FaceShape& shape, FaceStyle style, bool isEye)
@@ -148,6 +165,26 @@ void Display::drawLove(unsigned long age)
     heart(82, 10 - bob, 1);
     heart(55, 52 - bob, 1);
     heart(74, 51 + bob, 1);
+    display.sendBuffer();
+}
+
+void Display::drawLoveNotice(const char* code)
+{
+    display.clearBuffer();
+    heart(64, 5, 1);
+    display.drawHLine(53, 8, 3);
+    display.drawVLine(54, 7, 3);
+    display.drawHLine(73, 8, 3);
+    display.drawVLine(74, 7, 3);
+
+    display.setFont(u8g2_font_6x12_tr);
+    const char* message = "Love finds you";
+    const int left = (SCREEN_WIDTH - display.getStrWidth(message)) / 2;
+    display.drawStr(left, 29, "Oops...");
+    display.drawStr(left, 45, message);
+
+    display.setFont(u8g2_font_4x6_tr);
+    display.drawStr(SCREEN_WIDTH - display.getStrWidth(code) - 3, 61, code);
     display.sendBuffer();
 }
 

@@ -42,18 +42,17 @@ void PeerLink::forgetPeer()
     outgoing.recipient = outgoing.heart = outgoing.ack = lastReceived = 0;
 }
 
-PairEvent PeerLink::accept(const Reception& rx, unsigned long now)
+void PeerLink::accept(const Reception& rx, unsigned long now, PairEvent& event)
 {
     const Beacon& p = rx.packet;
     if (p.reply && p.recipient != outgoing.session)
-        return PairEvent::None;
+        return;
     if (rx.rssi < (near ? stayRssi : enterRssi))
-        return PairEvent::None;
+        return;
     if (outgoing.recipient && outgoing.recipient != p.session)
-        return PairEvent::None;
+        return;
     outgoing.recipient = p.session;
     lastSeen = now;
-    PairEvent event = PairEvent::None;
     if (!near)
     {
         if (now - lastStrong > searchPeriod + probeDuration)
@@ -72,20 +71,19 @@ PairEvent PeerLink::accept(const Reception& rx, unsigned long now)
         if (outgoing.heart && p.ack == outgoing.heart)
         {
             outgoing.heart = 0;
-            event = PairEvent::Love;
+            event.delivery = HeartDelivery::Delivered;
         }
         if (p.heart && near)
         {
             if (lastReceived == 0 || static_cast<int32_t>(p.heart - lastReceived) > 0)
             {
                 outgoing.ack = lastReceived = p.heart;
-                event = PairEvent::Love;
+                event.receivedHeart = true;
             }
         }
     }
     if (!p.reply)
         transmit(true);
-    return event;
 }
 
 bool PeerLink::begin(uint32_t pairCode)
@@ -147,23 +145,22 @@ bool PeerLink::sendHeart(unsigned long now)
 PairEvent PeerLink::update(unsigned long now)
 {
     if (!ready)
-        return PairEvent::None;
-    PairEvent event = PairEvent::None;
+        return {};
+    PairEvent event;
     Reception rx;
     if (outgoing.recipient && now - lastSeen >= lostAfter)
     {
+        if (outgoing.heart)
+            event.delivery = HeartDelivery::Undelivered;
         forgetPeer();
     }
     while (xQueueReceive(inbox, &rx, 0) == pdTRUE)
-    {
-        const PairEvent next = accept(rx, now);
-        if (next != PairEvent::None)
-            event = next;
-    }
+        accept(rx, now, event);
     if (outgoing.heart && now - sentAt >= deliveryTimeout)
     {
         outgoing.heart = 0;
-        Serial.println("Vespira: no delivery confirmation");
+        event.delivery = HeartDelivery::Undelivered;
+        Serial.println("Vespera: no delivery confirmation");
     }
     if (now - searchStarted >= searchPeriod)
     {

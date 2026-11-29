@@ -24,6 +24,8 @@ public:
     void showBootScreen(const char* version);
     void drawFace(const FaceAnimation& face, FaceStyle style);
     void drawLove(unsigned long age);
+    void drawLoveNotice(const char* code);
+    void drawOwnerPage(const char* owner);
 
 private:
     U8G2_SH1106_128X64_NONAME_F_HW_I2C display {U8G2_R0, U8X8_PIN_NONE};
