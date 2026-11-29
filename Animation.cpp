@@ -15,6 +15,7 @@ void FaceShape::snapToTarget()
     y = targetY;
     width = targetWidth;
     height = targetHeight;
+    openHeight = targetHeight;
 }
 
 void FaceShape::advance(bool closing)
@@ -26,6 +27,7 @@ void FaceShape::advance(bool closing)
     y += (targetY - y) * easing;
     width += (targetWidth - width) * easing;
     height += (nextHeight - height) * easing;
+    openHeight += (targetHeight - openHeight) * easing;
 }
 
 void FaceAnimation::begin()

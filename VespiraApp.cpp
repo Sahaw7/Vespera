@@ -1,6 +1,9 @@
 #include "VespiraApp.hpp"
+#include <Preferences.h>
 
 constexpr unsigned long FRAME_INTERVAL_MS = 33;
+static constexpr char SETTINGS_NAMESPACE[] = "vespira";
+static constexpr char STYLE_KEY[] = "faceStyle";
 
 void VespiraApp::begin(const char* version, bool enableSearch, uint32_t pairCode)
 {
@@ -13,6 +16,14 @@ void VespiraApp::begin(const char* version, bool enableSearch, uint32_t pairCode
     searchActive = enableSearch && link.begin(pairCode);
     if (enableSearch && !searchActive)
         Serial.println("ESP-NOW init failed");
+
+    Preferences settings;
+    if (settings.begin(SETTINGS_NAMESPACE))
+    {
+        const uint8_t savedStyle = settings.getUChar(STYLE_KEY, CLASSIC);
+        if (savedStyle < STYLE_COUNT)
+            style = static_cast<FaceStyle>(savedStyle);
+    }
     face.begin();
 }
 
@@ -33,6 +44,9 @@ void VespiraApp::update()
     {
         style = static_cast<FaceStyle>((style + 1) % STYLE_COUNT);
         showingLove = false;
+        Preferences settings;
+        if (!settings.begin(SETTINGS_NAMESPACE) || !settings.putUChar(STYLE_KEY, style))
+            Serial.println("Could not save face style");
     }
     else if (action == ButtonAction::Long && searchActive && link.isPaired())
     {

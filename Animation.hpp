@@ -15,6 +15,7 @@ enum Emotion
 struct FaceShape
 {
     float x = 0, y = 0, width = 0, height = 0;
+    float openHeight = 0;
     float targetX = 0, targetY = 0, targetWidth = 0, targetHeight = 0;
 
     void setTarget(float centerX, float centerY, float w, float h);

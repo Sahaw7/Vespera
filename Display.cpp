@@ -1,5 +1,4 @@
 #include "Display.hpp"
-#include "Animation.hpp"
 #include "FaceProjection.hpp"
 #include "characters.hpp"
 #include "vespira_boot.hpp"
@@ -69,6 +68,53 @@ void Display::drawCatEarsAndWhiskers()
     display.drawLine(125, 54, 109, 50);
 }
 
+void Display::drawClassicEye(const FaceShape& eye, int inward, const FaceAnimation& face)
+{
+    // Оставляем над глазом место для брови даже при удивлении.
+    constexpr float eyeScaleY = 0.78f;
+    // Смягчаем прищур в эмоциях, сохраняя глубину моргания.
+    const float extraHeight = 0.72f * max(0.0f, 32.0f - eye.openHeight);
+    const float openness = (eye.height - 2.0f) / max(1.0f, eye.openHeight - 2.0f);
+    FaceShape inset = eye;
+    inset.y = 12.0f + eyeScaleY * eye.y;
+    inset.height = eyeScaleY * (eye.height + extraHeight * openness);
+    drawShape(inset, CLASSIC, true);
+
+    const int x = lroundf(eye.x);
+    const float openHeight = eyeScaleY * (eye.openHeight + extraHeight);
+    // По мере закрытия века зрачок сжимается и скрывается раньше, чем сомкнутся веки.
+    const int pupilWidth = lroundf(0.54f * inset.width);
+    const int pupilHeight = lroundf(inset.height - 0.44f * openHeight);
+    if (pupilHeight >= 3)
+    {
+        const int cx = x + lroundf(face.pose.yawDegrees * 0.16f);
+        const int cy = lroundf(inset.y + face.pose.pitchDegrees * 0.16f);
+        const int left = cx - pupilWidth / 2;
+        const int top = cy - pupilHeight / 2;
+        display.setDrawColor(0);
+        display.drawRBox(left, top, pupilWidth, pupilHeight, (min(pupilWidth, pupilHeight) - 1) / 2);
+        display.setDrawColor(1);
+        if (pupilHeight >= 8)
+        {
+            const int glint = pupilHeight >= 12 ? 4 : 3;
+            display.drawRBox(left + 2, top + 2, glint, glint, 1);
+        }
+    }
+
+    // При моргании бровь остаётся над раскрытым веком.
+    const int y = max(7, (int)lroundf(inset.y - openHeight / 2) - 6);
+    const int bend = x - 3 * inward;
+    const int outer = x - 10 * inward;
+    const int inner = x + 10 * inward;
+    int tipY = y - 3;
+    if (face.emotion == SAD || face.emotion == SURPRISED)
+        tipY = y - 6;
+    else if (face.emotion == ANGRY)
+        tipY = y + 3;
+    display.drawTriangle(outer, y - 3, bend, y - 1, bend, y + 2);
+    display.drawTriangle(bend, y - 1, bend, y + 2, inner, tipY);
+}
+
 void Display::heart(int centerX, int top, int scale)
 {
     static constexpr uint8_t rows[] = {0x36, 0x7f, 0x7f, 0x3e, 0x1c, 0x08};
@@ -105,20 +151,24 @@ void Display::drawLove(unsigned long age)
     display.sendBuffer();
 }
 
-void Display::drawAlien(const uint8_t* bitmap, const HeadPose& pose)
+void Display::drawStarredFace(const uint8_t* bitmap, FaceStyle style, const HeadPose& pose)
 {
-    // На всех кадрах лицо находится между двумя звёздами.
-    display.setClipWindow(20, 0, 110, SCREEN_HEIGHT);
+    struct Star { int left, top; };
+    constexpr Star alienStars[] = {{9, 17}, {110, 35}};
+    constexpr Star ghostStars[] = {{14, 16}, {97, 5}};
+    const auto& stars = style == GHOST ? ghostStars : alienStars;
+    constexpr int starSize = 11;
+
     display.drawXBMP(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, bitmap);
-    display.setMaxClipWindow();
+    display.setDrawColor(0);
+    for (const Star& star : stars)
+        display.drawBox(star.left, star.top, starSize, starSize);
+    display.setDrawColor(1);
     FaceProjection::apply(display.getBufferPtr(), pose);
 
-    // Звёзды следуют за взглядом целиком. Справа есть запас в семь пикселей.
+    // Переносим исходные пиксели звёзд целиком после поворота лица.
     const int dx = constrain((int)lroundf(7.0f * pose.yawDegrees / 18.0f), -7, 7);
     const int dy = lroundf(2.0f * pose.pitchDegrees / 5.0f);
-    struct Star { int left, top; };
-    constexpr Star stars[] = {{9, 17}, {110, 35}};
-    constexpr int starSize = 11;
     for (const Star& star : stars)
     {
         for (int y = star.top; y < star.top + starSize; ++y)
@@ -138,8 +188,8 @@ void Display::drawFace(const FaceAnimation& face, FaceStyle style)
     {
         // У каждой эмоции два кадра: с открытыми и закрытыми глазами
         const int frame = ((style - PIXEL_PET) * EMOTION_COUNT + face.emotion) * 2 + face.blinking;
-        if (style == ALIEN)
-            drawAlien(characterFrames[frame], face.pose);
+        if (style == ALIEN || style == GHOST)
+            drawStarredFace(characterFrames[frame], style, face.pose);
         else
         {
             display.drawXBMP(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, characterFrames[frame]);
@@ -149,11 +199,18 @@ void Display::drawFace(const FaceAnimation& face, FaceStyle style)
     }
     else
     {
-        drawShape(face.leftEye, style, true);
-        drawShape(face.rightEye, style, true);
-        drawShape(face.mouth, style, false);
-        if (style == CAT)
+        if (style == CLASSIC)
+        {
+            drawClassicEye(face.leftEye, 1, face);
+            drawClassicEye(face.rightEye, -1, face);
+        }
+        else
+        {
+            drawShape(face.leftEye, style, true);
+            drawShape(face.rightEye, style, true);
             drawCatEarsAndWhiskers();
+        }
+        drawShape(face.mouth, style, false);
         FaceProjection::apply(display.getBufferPtr(), face.pose);
     }
     display.sendBuffer();

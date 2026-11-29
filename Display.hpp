@@ -1,9 +1,7 @@
 #pragma once
 
+#include "Animation.hpp"
 #include <U8g2lib.h>
-class FaceAnimation;
-struct FaceShape;
-struct HeadPose;
 
 // Стили начиная с пиксельного питомца используют готовые кадры
 enum FaceStyle
@@ -29,7 +27,8 @@ public:
 
 private:
     U8G2_SH1106_128X64_NONAME_F_HW_I2C display {U8G2_R0, U8X8_PIN_NONE};
-    void drawAlien(const uint8_t* bitmap, const HeadPose& pose);
+    void drawStarredFace(const uint8_t* bitmap, FaceStyle style, const HeadPose& pose);
+    void drawClassicEye(const FaceShape& eye, int inward, const FaceAnimation& face);
     void drawShape(const FaceShape& shape, FaceStyle style, bool isEye);
     void drawCatEarsAndWhiskers();
     void heart(int centerX, int top, int scale);
