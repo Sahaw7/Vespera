@@ -56,6 +56,7 @@ constexpr uint8_t VESPERA_SCENE[] PROGMEM = {
 // Crescent artwork used on both screens
 constexpr int VESPERA_MOON_WIDTH = 13;
 constexpr int VESPERA_MOON_HEIGHT = 14;
+
 constexpr uint8_t VESPERA_MOON[] PROGMEM = {
     0xf0, 0x01,
     0x7c, 0x00,

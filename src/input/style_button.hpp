@@ -15,11 +15,14 @@ class style_button
 public:
     void begin();
     button_action read(unsigned long now);
+    bool is_pressed() const { return m_stable_reading == LOW; }
 
 private:
-    unsigned long m_changed_at = 0;
-    int m_last_reading = HIGH;
     bool m_love_triggered = false;
-    unsigned long m_pressed_at = 0;
+    int m_last_reading = HIGH;
     int m_stable_reading = HIGH;
+    unsigned long m_changed_at = 0;
+
+    unsigned long m_pressed_at = 0;
+    unsigned long m_last_love_at = 0;
 };

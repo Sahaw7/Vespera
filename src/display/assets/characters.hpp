@@ -1,4 +1,5 @@
 #pragma once
+
 // 128×64 frames are grouped by character, emotion, and eyelid position
 constexpr uint8_t CHARACTER_FRAMES[][1024] PROGMEM = {
   // Pixel pet

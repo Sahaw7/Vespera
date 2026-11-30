@@ -6,8 +6,8 @@ namespace
 constexpr uint8_t BUTTON_PIN = D1;
 constexpr unsigned long DEBOUNCE_MS = 30;
 constexpr unsigned long OWNER_PAGE_MIN_MS = 1000;
-constexpr unsigned long OWNER_PAGE_LIMIT_MS = 2000;
-constexpr unsigned long LOVE_MS = 3000;
+constexpr unsigned long LOVE_HOLD_MS = 5000;
+constexpr unsigned long LOVE_REPEAT_MS = 4000;
 }
 
 void style_button::begin()
@@ -18,6 +18,7 @@ void style_button::begin()
 button_action style_button::read(unsigned long now)
 {
     const int reading = digitalRead(BUTTON_PIN);
+
     if (reading != m_last_reading)
     {
         m_last_reading = reading;
@@ -32,23 +33,24 @@ button_action style_button::read(unsigned long now)
             m_pressed_at = m_changed_at;
             m_love_triggered = false;
         }
-
         else if (!m_love_triggered)
         {
             const unsigned long duration = m_changed_at - m_pressed_at;
-            if (duration >= LOVE_MS)
+            if (duration >= LOVE_HOLD_MS)
                 return button_action::LOVE;
-            if (duration < OWNER_PAGE_MIN_MS)
-                return button_action::SHORT;
-            if (duration < OWNER_PAGE_LIMIT_MS)
-                return button_action::OWNER_PAGE;
+            return duration < OWNER_PAGE_MIN_MS ? button_action::SHORT : button_action::OWNER_PAGE;
         }
     }
 
-    if (m_stable_reading == LOW && reading == LOW && !m_love_triggered && now - m_pressed_at >= LOVE_MS)
-    {
-        m_love_triggered = true;
-        return button_action::LOVE;
-    }
-    return button_action::NONE;
+    if (m_stable_reading != LOW || reading != LOW)
+        return button_action::NONE;
+
+    const unsigned long started = m_love_triggered ? m_last_love_at : m_pressed_at;
+    const unsigned long interval = m_love_triggered ? LOVE_REPEAT_MS : LOVE_HOLD_MS;
+    if (now - started < interval)
+        return button_action::NONE;
+
+    m_love_triggered = true;
+    m_last_love_at = now;
+    return button_action::LOVE;
 }

@@ -1,8 +1,8 @@
 #include "display.hpp"
-#include "characters.hpp"
+#include "assets/characters.hpp"
+#include "assets/vespera_boot.hpp"
+#include "assets/vespera_scene.hpp"
 #include "face_projection.hpp"
-#include "vespera_boot.hpp"
-#include "vespera_scene.hpp"
 
 namespace
 {
@@ -22,39 +22,53 @@ void display::begin()
     m_display.begin();
 }
 
+void display::set_brightness(uint8_t value)
+{
+    m_display.setContrast(value);
+}
+
 void display::draw_face(const face_animation& face, face_style style)
 {
     m_display.clearBuffer();
-    if (style >= face_style::PIXEL_PET)
-    {
-        // Each emotion has an open-eye frame and a closed-eye frame
-        const int style_index = static_cast<int>(style) - static_cast<int>(face_style::PIXEL_PET);
-        const int frame = (style_index * EMOTION_COUNT + static_cast<int>(face.m_emotion)) * 2 + face.m_blinking;
-        const uint8_t* bitmap = CHARACTER_FRAMES[frame];
-        m_display.drawXBMP(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, bitmap);
-        if (style == face_style::ALIEN || style == face_style::GHOST)
-            project_starred_face(bitmap, style, face.m_pose);
 
-        else if (style != face_style::PIXEL_PET)
-            face_projection::apply(m_display.getBufferPtr(), face.m_pose);
+    if (style >= face_style::PIXEL_PET)
+        draw_bitmap_face(face, style);
+    else
+        draw_procedural_face(face, style);
+
+    m_display.sendBuffer();
+}
+
+void display::draw_bitmap_face(const face_animation& face, face_style style)
+{
+    // Each emotion has an open-eye frame and a closed-eye frame
+    const int style_index = static_cast<int>(style) - static_cast<int>(face_style::PIXEL_PET);
+    const int frame = (style_index * EMOTION_COUNT + static_cast<int>(face.m_emotion)) * 2 + face.m_blinking;
+    const uint8_t* bitmap = CHARACTER_FRAMES[frame];
+    m_display.drawXBMP(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, bitmap);
+
+    if (style == face_style::ALIEN || style == face_style::GHOST)
+        project_starred_face(bitmap, style, face.m_pose);
+    else if (style != face_style::PIXEL_PET)
+        face_projection::apply(m_display.getBufferPtr(), face.m_pose);
+}
+
+void display::draw_procedural_face(const face_animation& face, face_style style)
+{
+    if (style == face_style::CLASSIC)
+    {
+        draw_classic_eye(face.m_left_eye, 1, face);
+        draw_classic_eye(face.m_right_eye, -1, face);
     }
     else
     {
-        if (style == face_style::CLASSIC)
-        {
-            draw_classic_eye(face.m_left_eye, 1, face);
-            draw_classic_eye(face.m_right_eye, -1, face);
-        }
-        else
-        {
-            draw_shape(face.m_left_eye, true);
-            draw_shape(face.m_right_eye, true);
-            draw_cat_ears_and_whiskers();
-        }
-        draw_shape(face.m_mouth);
-        face_projection::apply(m_display.getBufferPtr(), face.m_pose);
+        draw_shape(face.m_left_eye, true);
+        draw_shape(face.m_right_eye, true);
+        draw_cat_ears_and_whiskers();
     }
-    m_display.sendBuffer();
+
+    draw_shape(face.m_mouth);
+    face_projection::apply(m_display.getBufferPtr(), face.m_pose);
 }
 
 void display::draw_love(unsigned long age)
@@ -73,6 +87,7 @@ void display::draw_love(unsigned long age)
     draw_heart(82, 10 - bob, 1);
     draw_heart(55, 52 - bob, 1);
     draw_heart(74, 51 + bob, 1);
+
     m_display.sendBuffer();
 }
 
@@ -96,18 +111,23 @@ void display::draw_love_notice(const char* code)
     m_display.sendBuffer();
 }
 
-void display::draw_owner_page(const char* owner)
+void display::draw_owner_page(const owner_lettering::bitmap& owner)
 {
+    constexpr int HEADER_HEIGHT = 15;
+    constexpr int TEXT_LEFT = SCREEN_WIDTH - owner_lettering::WIDTH;
+    constexpr int TEXT_TOP = (HEADER_HEIGHT - owner_lettering::HEIGHT) / 2;
+    constexpr int ICON_HEIGHT = 7;
+    constexpr int ICON_TOP = (HEADER_HEIGHT - ICON_HEIGHT) / 2;
+
     m_display.clearBuffer();
-    m_display.drawXBMP(0, 15, SCREEN_WIDTH, 49, VESPERA_SCENE);
+    m_display.drawXBMP(0, HEADER_HEIGHT, SCREEN_WIDTH, 49, VESPERA_SCENE);
     m_display.drawXBMP(73, 19, VESPERA_MOON_WIDTH, VESPERA_MOON_HEIGHT, VESPERA_MOON);
 
-    m_display.drawDisc(3, 2, 1);
-    m_display.drawRBox(0, 5, 7, 3, 1);
-    m_display.setFont(u8g2_font_5x8_t_cyrillic);
-    m_display.setClipWindow(9, 0, SCREEN_WIDTH, 9);
-    m_display.drawUTF8(10, 7, owner);
-    m_display.setMaxClipWindow();
+    m_display.drawDisc(3, ICON_TOP + 1, 1);
+    m_display.drawRBox(0, ICON_TOP + 4, 7, 3, 1);
+
+    m_display.drawXBMP(TEXT_LEFT, TEXT_TOP, owner_lettering::WIDTH,
+                       owner_lettering::HEIGHT, owner.pixels);
     m_display.sendBuffer();
 }
 
@@ -120,6 +140,7 @@ void display::show_boot_screen(const char* version)
     m_display.setFont(u8g2_font_4x6_tr);
     const int version_x = SCREEN_WIDTH - m_display.getStrWidth(version) - 2;
     const unsigned long started = millis();
+
     for (size_t i = 0; i < FRAME_COUNT; ++i)
     {
         m_display.clearBuffer();
@@ -140,6 +161,7 @@ void display::draw_cat_ears_and_whiskers()
 {
     m_display.drawTriangle(3, 10, 5, 3, 12, 9);
     m_display.drawTriangle(124, 10, 122, 3, 115, 9);
+
     m_display.drawLine(2, 44, 18, 48);
     m_display.drawLine(2, 49, 18, 49);
     m_display.drawLine(2, 54, 18, 50);
@@ -189,9 +211,9 @@ void display::draw_classic_eye(const face_shape& eye, int inward, const face_ani
     int tip_y = y - 3;
     if (face.m_emotion == emotion::SAD || face.m_emotion == emotion::SURPRISED)
         tip_y = y - 6;
-
     else if (face.m_emotion == emotion::ANGRY)
         tip_y = y + 3;
+
     m_display.drawTriangle(outer, y - 3, bend, y - 1, bend, y + 2);
     m_display.drawTriangle(bend, y - 1, bend, y + 2, inner, tip_y);
 }

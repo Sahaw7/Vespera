@@ -2,18 +2,21 @@
 
 Vespera is a pair of pocket-sized keychains. Each one has a small OLED screen with an animated character and a single button.
 
-The keychains talk directly to each other using ESP-NOW. Each LED blinks once every five seconds while its keychain has a confirmed link. The LED stays off while searching and turns off when the link is lost.
+The keychains connect directly over Bluetooth Low Energy. Each LED blinks once every five seconds while its keychain has a confirmed nearby link. The LED stays off while searching and turns off when the link is lost.
 
 | Button gesture | Action |
 | --- | --- |
-| Release before 1 second | Cycle through eight character styles. On the owner page, return to the current character. |
-| Release after 1 second and before 2 seconds | Open the static **Vespera** owner page. |
-| Release at 2 seconds and before 3 seconds | Keep the current screen. |
-| Hold for 3 seconds | Send one heart to the connected keychain. Both screens show “love you” for five seconds. The sender then returns to its character. |
+| Release before 1 second | Close a love message or delivery notice, return from the owner page, or cycle through eight character styles on the character screen. |
+| Release after holding for at least 1 second and less than 5 seconds | Open the static **Vespera** owner page. |
+| Hold for 5 seconds or more | Send a heart at five seconds, then every four seconds while held. Each delivery shows “love you” on both screens for five seconds. |
 
 If the other keychain is out of range (E01) or delivery is unconfirmed (E02), the sender shows “Oops... Love finds you” and returns to the previous screen after a few seconds.
 
 Hearts can still arrive while the owner page is open. The page returns when the incoming love message ends.
+
+The OLED dims after three minutes without a button press. The first short click
+restores full brightness. The next short click cycles the character or closes the
+owner page. Long holds work immediately after the display brightens.
 
 ## Wiring
 
@@ -30,4 +33,19 @@ XIAO ESP32S3                   SH1106 OLED
 
 ## Firmware
 
-Keep the sketch in a folder named `vespera` and open `vespera.ino` in the Arduino IDE. Install the **U8g2** library and select the **XIAO_ESP32S3** board. Upload the same sketch to both keychains so they share the same `PAIR_CODE`.
+Keep the sketch in a folder named `vespera` and open `vespera.ino` in the Arduino IDE. Install **U8g2** and **Arduino-ESP32 4.0.0** and select **XIAO_ESP32S3**. The board package provides the BLE library.
+
+1. Flash the first keychain with `BLE_ROLE = ble_role::KEYCHAIN_A`. It scans for its partner.
+2. Flash the second with `BLE_ROLE = ble_role::KEYCHAIN_B`. It advertises so its partner can find it.
+3. Use the same `PAIR_CODE` on both keychains. Give each additional pair a different code.
+
+Both roles can send and receive hearts. The keychains reconnect automatically, and Serial prints the configured role at startup.
+
+## Source layout
+
+- `vespera.ino` holds the firmware settings and starts the app.
+- `src/app` brings together the button, display, animation, and peer link.
+- `src/input` handles button gestures.
+- `src/animation` controls character movement and expressions.
+- `src/display` renders the OLED screens, with artwork in `src/display/assets`.
+- `src/link` contains `ble_transport` for BLE connections and `peer_link` for proximity and heart delivery.

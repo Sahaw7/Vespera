@@ -1,4 +1,5 @@
 #pragma once
+
 // 128×64 boot-screen frames showing a star above the mountains
 constexpr uint8_t BOOT_FRAMES[][1024] PROGMEM = {
   {

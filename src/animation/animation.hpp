@@ -45,6 +45,7 @@ public:
 
 private:
     void set_emotion(emotion next);
+    void update_blink(unsigned long now);
     void update_head_pose(unsigned long now);
 
 public:
@@ -57,8 +58,9 @@ public:
 
 private:
     unsigned long m_blink_interval = 3000;
-    unsigned long m_emotion_interval = 3200;
     unsigned long m_last_blink_time = 0;
+
+    unsigned long m_emotion_interval = 3200;
     unsigned long m_last_emotion_time = 0;
 
     head_pose m_turn_from;

@@ -39,6 +39,7 @@ void face_shape::advance(bool closing)
     // Move one quarter of the remaining distance toward the target each frame
     constexpr float EASING = 0.25f;
     const float next_height = closing ? 2 : target_height;
+
     x += (target_x - x) * EASING;
     y += (target_y - y) * EASING;
     width += (target_width - width) * EASING;
@@ -73,6 +74,7 @@ void face_animation::advance_frame()
 void face_animation::begin()
 {
     m_turn_started = m_last_emotion_time = m_last_blink_time = millis();
+
     set_emotion(emotion::NEUTRAL);
     m_left_eye.snap_to_target();
     m_right_eye.snap_to_target();
@@ -82,24 +84,28 @@ void face_animation::begin()
 void face_animation::update_behavior(unsigned long now)
 {
     update_head_pose(now);
-    if (!m_blinking && now - m_last_blink_time > m_blink_interval)
-    {
-        m_blinking = true;
-        m_last_blink_time = now;
-        m_blink_interval = random(2000, 6000);
-    }
-
-    else if (m_blinking && now - m_last_blink_time > 150)
-    {
-        m_blinking = false;
-        m_last_blink_time = now;
-    }
+    update_blink(now);
 
     if (now - m_last_emotion_time > m_emotion_interval)
     {
         m_last_emotion_time = now;
         m_emotion_interval = random(2500, 5500);
         set_emotion(static_cast<emotion>(random(0, static_cast<int>(emotion::EMOTION_COUNT))));
+    }
+}
+
+void face_animation::update_blink(unsigned long now)
+{
+    if (!m_blinking && now - m_last_blink_time > m_blink_interval)
+    {
+        m_blinking = true;
+        m_last_blink_time = now;
+        m_blink_interval = random(2000, 6000);
+    }
+    else if (m_blinking && now - m_last_blink_time > 150)
+    {
+        m_blinking = false;
+        m_last_blink_time = now;
     }
 }
 
@@ -142,6 +148,7 @@ void face_animation::update_head_pose(unsigned long now)
         return;
     }
 
+    // Ease in and out before handing the angles to the face projection
     const float progress = smooth_step(age / duration_ms);
     m_pose.yaw_degrees = m_turn_from.yaw_degrees + yaw_change * progress;
     m_pose.pitch_degrees = m_turn_from.pitch_degrees + pitch_change * progress;
