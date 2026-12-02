@@ -2,10 +2,10 @@
 
 <p align="center"><em>For two hearts that found each other</em></p>
 
-<p align="center"><img src="docs/images/paired-hearts.png" width="104" alt=""></p>
+<p align="center"><img src="images/paired-hearts.png" width="104" alt=""></p>
 
 <p align="center">
-  <img src="docs/images/vespera.gif" width="100%" alt="Vespera startup animation. The star crossed the sky / The moon met it halfway">
+  <img src="images/vespera.gif" width="100%" alt="Vespera startup animation. The star crossed the sky / The moon met it halfway">
 </p>
 
 <p align="center">
@@ -25,20 +25,20 @@ Their screen says **love you**, with five little hearts around the words. When t
 
 I added those little glints to the startup animation to show what love can do. It lights up the dark, so two people can always find their way back to each other.
 
-<p align="center"><img src="docs/images/moon-divider.png" width="232" alt=""></p>
+<p align="center"><img src="images/moon-divider.png" width="232" alt=""></p>
 
 ## The moonlit scene
 
 | Hiroshige’s woodblock print · c. 1835 | Vespera’s owner screen · 128 × 64 pixels |
 | :---: | :---: |
-| <img src="docs/images/hiroshige.jpg" width="300" alt="A pine-covered cliff overlooking Lake Biwa, with a pale moon above the distant shore."> | <img src="docs/images/moonlight.png" width="300" alt="The Vespera owner screen. A girl sits under a tree as a shooting star passes above the mountains."> |
+| <img src="images/hiroshige.jpg" width="300" alt="A pine-covered cliff overlooking Lake Biwa, with a pale moon above the distant shore."> | <img src="images/moonlight.png" width="300" alt="The Vespera owner screen. A girl sits under a tree as a shooting star passes above the mountains."> |
 
 I based the owner screen on Utagawa Hiroshige’s *The Autumn Moon at Ishiyama on Lake Biwa*. There are pines all over the cliff in the print. On a 128 × 64 screen, one tree was enough. I put a girl under it, drew a crescent above the mountains and borrowed the shooting star from the startup screen. [Original print · The Metropolitan Museum of Art, JP635 · Public domain](https://www.metmuseum.org/art/collection/search/37086)
 
 ## Eight faces to carry
 
 <p align="center">
-  <img src="docs/images/characters.gif" alt="The eight animated faces in button order, from Classic and Cat to Skull and Anime.">
+  <img src="images/characters.gif" alt="The eight animated faces in button order, from Classic and Cat to Skull and Anime.">
 </p>
 
 ## One button
@@ -50,14 +50,14 @@ I based the owner screen on Utagawa Hiroshige’s *The Autumn Moon at Ishiyama o
 | **Keep holding** | Send a heart, then another every four seconds. |
 
 <p align="center">
-  <img src="docs/images/love-you.gif" width="720" alt="A pixel heart travels from one illustrated keychain to the other. The receiving screen shows love you first, followed by the sender’s screen.">
+  <img src="images/love-you.gif" width="720" alt="A pixel heart travels from one illustrated keychain to the other. The receiving screen shows love you first, followed by the sender’s screen.">
 </p>
 
 The message stays up for five seconds. While the pair is connected, the built-in LED blinks every five seconds. You’ll see `E01` if the other keychain is out of range, or `E02` if yours couldn’t confirm delivery.
 
 If you leave it alone for three minutes, the screen dims. A tap brings it back to full brightness. You can also send a heart with a long press while the screen is dim.
 
-<p align="center"><img src="docs/images/moon-divider.png" width="232" alt=""></p>
+<p align="center"><img src="images/moon-divider.png" width="232" alt=""></p>
 
 ## How I wired each keychain
 
@@ -68,7 +68,7 @@ If you leave it alone for three minutes, the screen dims. A tap brings it back t
 | **Button** | Momentary push button |
 | **Battery** | 400 mAh rechargeable battery |
 
-![Wiring diagram. OLED VCC to 3V3, GND to GND, SDA to D4 and SCL to D5. The button connects D1 to GND.](docs/images/wiring.png)
+![Wiring diagram. OLED VCC to 3V3, GND to GND, SDA to D4 and SCL to D5. The button connects D1 to GND.](images/wiring.png)
 
 I powered the OLED from the XIAO’s `3V3` and `GND` pins. The other two wires are `SDA` to `D4` (GPIO5) and `SCL` to `D5` (GPIO6). The button goes between `D1` (GPIO2) and the same ground. I enabled the internal pull-up so the pin reads low when you press it.
 
@@ -93,7 +93,7 @@ The XIAO has two pads on the back for a rechargeable 3.7 V lithium cell. Seeed m
 
    Turn both keychains on next to each other. Once the LEDs start blinking, hold either button for five seconds. If you take them out of range, they’ll reconnect when they’re close again.
 
-<p align="center"><img src="docs/images/moon-divider.png" width="232" alt=""></p>
+<p align="center"><img src="images/moon-divider.png" width="232" alt=""></p>
 
 <p align="center">
   <a href="vespera.ino">Sketch settings</a> &nbsp;·&nbsp;
