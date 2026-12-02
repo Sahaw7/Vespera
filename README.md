@@ -1,51 +1,103 @@
-# Vespera
+<h1 align="center">Vespera</h1>
 
-Vespera is a pair of pocket-sized keychains. Each one has a small OLED screen with an animated character and a single button.
+<p align="center"><em>For two hearts that found each other</em></p>
 
-The keychains connect directly over Bluetooth Low Energy. Each LED blinks once every five seconds while its keychain has a confirmed nearby link. The LED stays off while searching and turns off when the link is lost.
+<p align="center"><img src="docs/images/paired-hearts.png" width="104" alt=""></p>
 
-| Button gesture | Action |
+<p align="center">
+  <img src="docs/images/vespera.gif" width="100%" alt="Vespera startup animation. The star crossed the sky / The moon met it halfway">
+</p>
+
+<p align="center">
+  <a href="#the-moonlit-scene">The artwork</a> &nbsp;·&nbsp;
+  <a href="#eight-faces-to-carry">The characters</a> &nbsp;·&nbsp;
+  <a href="#one-button">The button</a> &nbsp;·&nbsp;
+  <a href="#how-i-wired-each-keychain">The build</a>
+</p>
+
+## Under one sky
+
+I made Vespera as a pair of keychains for two people who love each other. Each one has a little animated face and a button. When you’re near each other, you can hold that button to send a heart over Bluetooth Low Energy.
+
+Their screen says **love you**, with five little hearts around the words. When their keychain confirms it got the message, you see it on yours too.
+
+*Vespera* is a feminine name with Latin roots. The word *vespera* means “evening,” and the related *vesper* can mean “evening star.” Both keychains open with a little star crossing the mountains beneath a crescent moon. [Lewis & Short on *vespera*](https://alatius.com/ls/index.php?l=vespera) · [*vesper*](https://alatius.com/ls/index.php?l=vesper)
+
+I added those little glints to the startup animation to show what love can do. It lights up the dark, so two people can always find their way back to each other.
+
+<p align="center"><img src="docs/images/moon-divider.png" width="232" alt=""></p>
+
+## The moonlit scene
+
+| Hiroshige’s woodblock print · c. 1835 | Vespera’s owner screen · 128 × 64 pixels |
+| :---: | :---: |
+| <img src="docs/images/hiroshige.jpg" width="300" alt="A pine-covered cliff overlooking Lake Biwa, with a pale moon above the distant shore."> | <img src="docs/images/moonlight.png" width="300" alt="The Vespera owner screen. A girl sits under a tree as a shooting star passes above the mountains."> |
+
+I based the owner screen on Utagawa Hiroshige’s *The Autumn Moon at Ishiyama on Lake Biwa*. There are pines all over the cliff in the print. On a 128 × 64 screen, one tree was enough. I put a girl under it, drew a crescent above the mountains and borrowed the shooting star from the startup screen. [Original print · The Metropolitan Museum of Art, JP635 · Public domain](https://www.metmuseum.org/art/collection/search/37086)
+
+## Eight faces to carry
+
+<p align="center">
+  <img src="docs/images/characters.gif" alt="The eight animated faces in button order, from Classic and Cat to Skull and Anime.">
+</p>
+
+## One button
+
+| Gesture | What happens |
 | --- | --- |
-| Release before 1 second | Close a love message or delivery notice, return from the owner page, or cycle through eight character styles on the character screen. |
-| Release after holding for at least 1 second and less than 5 seconds | Open the static **Vespera** owner page. |
-| Hold for 5 seconds or more | Send a heart at five seconds, then every four seconds while held. Each delivery shows “love you” on both screens for five seconds. |
+| **Tap** | Move to the next face, dismiss a message or go back from the owner screen. |
+| **Hold and release** | Open the owner screen. Hearts can still come through while it’s open. |
+| **Keep holding** | Send a heart, then another every four seconds. |
 
-If the other keychain is out of range (E01) or delivery is unconfirmed (E02), the sender shows “Oops... Love finds you” and returns to the previous screen after a few seconds.
+<p align="center">
+  <img src="docs/images/love-you.gif" width="720" alt="A pixel heart travels from one illustrated keychain to the other. The receiving screen shows love you first, followed by the sender’s screen.">
+</p>
 
-Hearts can still arrive while the owner page is open. The page returns when the incoming love message ends.
+The message stays up for five seconds. While the pair is connected, the built-in LED blinks every five seconds. You’ll see `E01` if the other keychain is out of range, or `E02` if yours couldn’t confirm delivery.
 
-The OLED dims after three minutes without a button press. The first short click
-restores full brightness. The next short click cycles the character or closes the
-owner page. Long holds work immediately after the display brightens.
+If you leave it alone for three minutes, the screen dims. A tap brings it back to full brightness. You can also send a heart with a long press while the screen is dim.
 
-## Wiring
+<p align="center"><img src="docs/images/moon-divider.png" width="232" alt=""></p>
 
-Each keychain uses a Seeed Studio XIAO ESP32S3, a 128×64 SH1106 I²C OLED, and a push button. The diagram shows the display signals and button connections used by the firmware.
+## How I wired each keychain
 
-```text
-XIAO ESP32S3                   SH1106 OLED
-  SDA  ─────────────────────── SDA
-  SCL  ─────────────────────── SCL
-  GND  ─────────────────────── GND
+| Part per keychain | What I used |
+| --- | --- |
+| **Microcontroller** | Seeed Studio XIAO ESP32S3 |
+| **Display** | 128 × 64 SH1106 OLED over I²C |
+| **Button** | Momentary push button |
+| **Battery** | 400 mAh rechargeable battery |
 
-  D1   ────── push button ──── GND
-```
+![Wiring diagram. OLED VCC to 3V3, GND to GND, SDA to D4 and SCL to D5. The button connects D1 to GND.](docs/images/wiring.png)
 
-## Firmware
+I powered the OLED from the XIAO’s `3V3` and `GND` pins. The other two wires are `SDA` to `D4` (GPIO5) and `SCL` to `D5` (GPIO6). The button goes between `D1` (GPIO2) and the same ground. I enabled the internal pull-up so the pin reads low when you press it.
 
-Keep the sketch in a folder named `vespera` and open `vespera.ino` in the Arduino IDE. Install **U8g2** and **Arduino-ESP32 4.0.0** and select **XIAO_ESP32S3**. The board package provides the BLE library.
+The XIAO has two pads on the back for a rechargeable 3.7 V lithium cell. Seeed marks the positive and negative pads in its board diagram. [Seeed Studio pinout and battery connection](https://wiki.seeedstudio.com/xiao_esp32s3_getting_started/)
 
-1. Flash the first keychain with `BLE_ROLE = ble_role::KEYCHAIN_A`. It scans for its partner.
-2. Flash the second with `BLE_ROLE = ble_role::KEYCHAIN_B`. It advertises so its partner can find it.
-3. Use the same `PAIR_CODE` on both keychains. Give each additional pair a different code.
+## Flash the pair
 
-Both roles can send and receive hearts. The keychains reconnect automatically, and Serial prints the configured role at startup.
+1. **Open the sketch**
 
-## Source layout
+   Install **U8g2** and the **Arduino-ESP32 4.0.0** board package, which includes BLE. Select **XIAO_ESP32S3**, then open [`vespera.ino`](vespera.ino) from a folder named `vespera`.
 
-- `vespera.ino` holds the firmware settings and starts the app.
-- `src/app` brings together the button, display, animation, and peer link.
-- `src/input` handles button gestures.
-- `src/animation` controls character movement and expressions.
-- `src/display` renders the OLED screens, with artwork in `src/display/assets`.
-- `src/link` contains `ble_transport` for BLE connections and `peer_link` for proximity and heart delivery.
+2. **Set the names and pair code**
+
+   Put the first owner’s name in `owner_lettering::make("YOUR NAME")` for `OWNER_BITMAP`. Use Latin letters. Both keychains need the same `PAIR_CODE`, and `PAIR_SEARCH_ENABLED` should stay at `true`. If you’re making more than one pair, give each pair a different code.
+
+3. **Upload to each board**
+
+   - **First keychain.** Set `BLE_ROLE` to `ble_role::KEYCHAIN_A` and upload. This one looks for its partner.
+   - **Second keychain.** Change the name, set `BLE_ROLE` to `ble_role::KEYCHAIN_B`, and upload. This one advertises over BLE so the first can find it.
+
+4. **Send the first heart**
+
+   Turn both keychains on next to each other. Once the LEDs start blinking, hold either button for five seconds. If you take them out of range, they’ll reconnect when they’re close again.
+
+<p align="center"><img src="docs/images/moon-divider.png" width="232" alt=""></p>
+
+<p align="center">
+  <a href="vespera.ino">Sketch settings</a> &nbsp;·&nbsp;
+  <a href="src/animation">Animation</a> &nbsp;·&nbsp;
+  <a href="src/display/assets">OLED artwork</a> &nbsp;·&nbsp;
+  <a href="src/link">Heart delivery</a>
+</p>
