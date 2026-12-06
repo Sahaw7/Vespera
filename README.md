@@ -53,7 +53,7 @@ I based the owner screen on Utagawa Hiroshige’s *The Autumn Moon at Ishiyama o
   <img src="images/love-you.gif" width="720" alt="A pixel heart travels from one illustrated keychain to the other. The receiving screen shows love you first, followed by the sender’s screen.">
 </p>
 
-The message stays up for five seconds. While the pair is connected, the built-in LED blinks every five seconds. You’ll see `E01` if the other keychain is out of range, or `E02` if yours couldn’t confirm delivery.
+The message stays up for five seconds. While the pair is connected, the built-in LED blinks four times per second on the love screen and once every five seconds during normal use. Two keychains with the same BLE role leave their LEDs off. You’ll see `E01` when no partner is available or `E02` when delivery could not be confirmed.
 
 If you leave it alone for three minutes, the screen dims. A tap brings it back to full brightness. You can also send a heart with a long press while the screen is dim.
 
@@ -82,7 +82,21 @@ The XIAO has two pads on the back for a rechargeable 3.7 V lithium cell. Seeed m
 
 2. **Set the names and pair code**
 
-   Put the first owner’s name in `owner_lettering::make("YOUR NAME")` for `OWNER_BITMAP`. Use Latin letters. Both keychains need the same `PAIR_CODE`, and `PAIR_SEARCH_ENABLED` should stay at `true`. If you’re making more than one pair, give each pair a different code.
+   Put the first owner’s name in `owner_lettering::make("YOUR NAME")` for `OWNER_BITMAP`. Use Latin letters. Keep `PAIR_SEARCH_ENABLED` set to `true`.
+
+   Run the generator from the sketch folder once for each pair. In Windows Command Prompt, use
+
+   ```bat
+   generate_pair_code.bat
+   ```
+
+   In MSYS2 UCRT64, use
+
+   ```bash
+   ./generate_pair_code.bat
+   ```
+
+   Replace the `PAIR_CODE` declaration in `vespera.ino` with the line it prints. Use that same code for both keychains in the pair.
 
 3. **Upload to each board**
 

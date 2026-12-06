@@ -13,6 +13,8 @@ constexpr unsigned long DISPLAY_DIM_AFTER_MS = 3 * 60 * 1000;
 constexpr uint8_t FULL_BRIGHTNESS = 255;
 constexpr uint8_t DIM_BRIGHTNESS = 65;
 constexpr unsigned long PAIR_LED_ON_MS = 500;
+constexpr unsigned long LOVE_LED_INTERVAL_MS = 250;
+constexpr unsigned long LOVE_LED_ON_MS = 100;
 // Keep the existing namespace so saved settings remain available
 constexpr const char* SETTINGS_NAMESPACE = "vespera";
 constexpr const char* STYLE_KEY = "faceStyle";
@@ -75,9 +77,6 @@ void vespera_app::update_link(unsigned long now)
         show_overlay(screen::LOVE, now);
     else if (event.delivery == heart_delivery::UNDELIVERED)
         show_overlay(screen::UNDELIVERED, now);
-
-    const bool led_on = m_link.is_paired() && now % DISPLAY_INTERVAL_MS < PAIR_LED_ON_MS;
-    digitalWrite(LED_BUILTIN, led_on ? LOW : HIGH);
 }
 
 void vespera_app::update_brightness(unsigned long now, bool pressed)
@@ -159,6 +158,11 @@ void vespera_app::update_screen(unsigned long now)
         m_overlay = screen::FACE;
 
     const screen page = m_overlay == screen::FACE && m_owner_page_open ? screen::OWNER : m_overlay;
+    const bool led_on = m_link.is_paired() && (page == screen::LOVE
+        ? age % LOVE_LED_INTERVAL_MS < LOVE_LED_ON_MS
+        : now % DISPLAY_INTERVAL_MS < PAIR_LED_ON_MS);
+    digitalWrite(LED_BUILTIN, led_on ? LOW : HIGH);
+
     if (page == screen::FACE || page == screen::LOVE)
     {
         m_face.update_behavior(now);

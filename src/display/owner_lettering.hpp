@@ -5,7 +5,7 @@
 class owner_lettering
 {
 public:
-    static constexpr int HEIGHT = 6;
+    static constexpr int HEIGHT = 9;
     static constexpr int WIDTH = 118;
 
     struct bitmap
@@ -15,7 +15,7 @@ public:
 
     static constexpr bitmap make(const char* text)
     {
-        constexpr int LETTER_WIDTH = 5;
+        constexpr int LETTER_WIDTH = 7;
         constexpr int STRIDE = (WIDTH + 7) / 8;
         bitmap result{};
 
@@ -27,16 +27,16 @@ public:
 
             const bool lowercase = letter >= 'a' && letter <= 'z';
             const char symbol = lowercase ? static_cast<char>(letter - 'a' + 'A') : letter;
-            const uint32_t rows = glyph(symbol);
-            const bool tall = symbol >= 'A' && symbol <= 'Z';
+            const uint64_t rows = glyph(symbol);
 
-            for (int y = tall ? 0 : 1; y < HEIGHT; ++y)
+            for (int y = 0; y < HEIGHT; ++y)
             {
-                const int row = tall && y < 2 ? y : y - 1;
+                const int row_shift = (HEIGHT - 1 - y) * LETTER_WIDTH;
 
                 for (int column = 0; column < LETTER_WIDTH; ++column)
                 {
-                    if (rows & (1u << (row * LETTER_WIDTH + LETTER_WIDTH - 1 - column)))
+                    const int shift = row_shift + LETTER_WIDTH - 1 - column;
+                    if ((rows >> shift) & 1u)
                         result.pixels[y * STRIDE + (x + column) / 8] |= 1u << ((x + column) % 8);
                 }
             }
@@ -46,52 +46,52 @@ public:
     }
 
 private:
-    static constexpr uint32_t glyph(char letter)
+    static constexpr uint64_t glyph(char letter)
     {
-        // Each cell holds five hand-drawn rows, packed from top to bottom
+        // Each seven-bit group is one row of the glyph, from top to bottom
         switch (letter)
         {
-        case 'A': return 0x118fe2e;
-        case 'B': return 0x1e8fa3e;
-        case 'C': return 0xf8420f;
-        case 'D': return 0x1e8c63e;
-        case 'E': return 0x1f87a1f;
-        case 'F': return 0x1087a1f;
-        case 'G': return 0xf8ce0f;
-        case 'H': return 0x118fe31;
-        case 'I': return 0x1f2109f;
-        case 'J': return 0xe88421;
-        case 'K': return 0x1197251;
-        case 'L': return 0x1f84210;
-        case 'M': return 0x118d771;
-        case 'N': return 0x119d731;
-        case 'O': return 0xe8c62e;
-        case 'P': return 0x1087a3e;
-        case 'Q': return 0xbac62e;
-        case 'R': return 0x1197a3e;
-        case 'S': return 0x1e0ba0f;
-        case 'T': return 0x42109f;
-        case 'U': return 0xe8c631;
-        case 'V': return 0x454631;
-        case 'W': return 0x11dd631;
-        case 'X': return 0x1151151;
-        case 'Y': return 0x421151;
-        case 'Z': return 0x1f4105f;
-        case '0': return 0xe8d62e;
-        case '1': return 0xe21184;
-        case '2': return 0x1f20a2e;
-        case '3': return 0x1e0983e;
-        case '4': return 0x217e52;
-        case '5': return 0x1e0fa1f;
-        case '6': return 0xe8fa0e;
-        case '7': return 0x84105f;
-        case '8': return 0xe8ba2e;
-        case '9': return 0xe0be2e;
+        case 'A': return 0b0001000'0011100'0110110'0110110'1100011'1111111'1100011'1100011'1110111;
+        case 'B': return 0b1111100'0110110'0110011'0110110'0111100'0110110'0110011'0110110'1111100;
+        case 'C': return 0b0011111'0110001'1100000'1100000'1100000'1100000'1100000'0110001'0011110;
+        case 'D': return 0b1111100'0110110'0110011'0110011'0110011'0110011'0110011'0110110'1111100;
+        case 'E': return 0b1111111'0110001'0110000'0110100'0111100'0110100'0110000'0110001'1111111;
+        case 'F': return 0b1111111'0110001'0110000'0110100'0111100'0110100'0110000'0110000'1111000;
+        case 'G': return 0b0011111'0110001'1100000'1100000'1100111'1100011'1100011'0110011'0011101;
+        case 'H': return 0b1110111'0110011'0110011'0110011'0111111'0110011'0110011'0110011'1110111;
+        case 'I': return 0b0111110'0001100'0001100'0001100'0001100'0001100'0001100'0001100'0111110;
+        case 'J': return 0b0011111'0000110'0000110'0000110'0000110'0000110'1100110'1100110'0111100;
+        case 'K': return 0b1110111'0110110'0110100'0111000'0111000'0111100'0110110'0110011'1110111;
+        case 'L': return 0b1111000'0110000'0110000'0110000'0110000'0110000'0110000'0110001'1111111;
+        case 'M': return 0b1100011'1110111'1110111'1101011'1101011'1100011'1100011'1100011'1110111;
+        case 'N': return 0b1110111'1110011'1110011'1101011'1101011'1100111'1100111'1100011'1110111;
+        case 'O': return 0b0011100'0110110'1100011'1100011'1100011'1100011'1100011'0110110'0011100;
+        case 'P': return 0b1111100'0110110'0110011'0110011'0110110'0111100'0110000'0110000'1111000;
+        case 'Q': return 0b0011100'0110110'1100011'1100011'1100011'1100011'1101011'0110110'0011011;
+        case 'R': return 0b1111100'0110110'0110011'0110011'0110110'0111100'0110110'0110011'1110111;
+        case 'S': return 0b0011111'0110011'1100000'0110000'0011100'0000110'0000011'1100011'1111110;
+        case 'T': return 0b1111111'1001101'0001100'0001100'0001100'0001100'0001100'0001100'0111110;
+        case 'U': return 0b1110111'0110011'0110011'0110011'0110011'0110011'0110011'0110010'0011100;
+        case 'V': return 0b1110111'1100011'1100011'0110110'0110110'0010100'0011100'0001100'0001000;
+        case 'W': return 0b1110111'1100011'1100011'1101011'1101011'1110111'0110110'0110110'0100010;
+        case 'X': return 0b1110111'1100011'0110110'0011100'0001100'0011100'0110110'1100011'1110111;
+        case 'Y': return 0b1110111'1100011'0110110'0110110'0011100'0001100'0001100'0001100'0111110;
+        case 'Z': return 0b1111111'1000011'0000110'0001100'0011000'0110000'1100000'1100001'1111111;
+        case '0': return 0b0011100'0110110'1100011'1100111'1101011'1110011'1100011'0110110'0011100;
+        case '1': return 0b0001000'0011000'0111000'0011000'0011000'0011000'0011000'0011000'0111100;
+        case '2': return 0b0111110'1100011'0000011'0000110'0001100'0011000'0110000'1100001'1111111;
+        case '3': return 0b0111110'1100011'0000011'0000110'0011100'0000110'0000011'1100011'0111110;
+        case '4': return 0b0000110'0001110'0010110'0100110'1000110'1111111'0000110'0000110'0001111;
+        case '5': return 0b1111111'1100000'1100000'1100000'1111100'0000110'0000011'1100011'0111110;
+        case '6': return 0b0011110'0110000'1100000'1100000'1111100'1100110'1100011'1100110'0111100;
+        case '7': return 0b1111111'1000011'0000110'0000110'0001100'0001100'0011000'0011000'0111000;
+        case '8': return 0b0111110'1100011'1100011'0110110'0011100'0110110'1100011'1100011'0111110;
+        case '9': return 0b0011110'0110011'1100011'0110011'0011111'0000011'0000011'0000110'0111100;
 
         case ' ': return 0;
-        case '-': return 0x7c00;
-        case '.': return 0x400000;
-        default: return 0x40222e;
+        case '-': return 0b0000000'0000000'0000000'0000000'0111110'0000000'0000000'0000000'0000000;
+        case '.': return 0b0000000'0000000'0000000'0000000'0000000'0000000'0000000'0011000'0011000;
+        default: return 0b0111110'1100011'0000011'0000110'0001100'0001100'0000000'0011000'0011000;
         }
     }
 };

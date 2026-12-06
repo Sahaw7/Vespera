@@ -2,13 +2,14 @@
 
 namespace
 {
-constexpr const char* FIRMWARE_VERSION = "v1.7";
+constexpr const char* FIRMWARE_VERSION = "v1.8";
 // Set the keychain owner name using Latin letters
 constexpr auto OWNER_BITMAP = owner_lettering::make("USER");
 
 // The keychain works independently when peer search is disabled
 constexpr bool PAIR_SEARCH_ENABLED = true;
 // Use the same code on both keychains in a pair
+// Run generate_pair_code.bat to create a new code for the pair
 constexpr uint32_t PAIR_CODE = 0xA734B52D;
 
 // Flash one keychain as KEYCHAIN_A and the other as KEYCHAIN_B

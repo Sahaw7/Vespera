@@ -132,8 +132,15 @@ int ble_transport::read_rssi(uint16_t connection) const
 
 void ble_transport::maintain_discovery()
 {
-    if (m_client && !m_client.isConnected())
+    if (m_client)
     {
+        if (m_client.isConnected())
+        {
+            if (!m_remote)
+                m_client.disconnect();
+            return;
+        }
+
         m_remote = {};
         if (!m_scan.isScanning())
             m_scan.start(SCAN_DURATION_MS);

@@ -5,6 +5,7 @@
 
 #include <Arduino.h>
 
+#include <algorithm>
 #include <atomic>
 #include <type_traits>
 
@@ -21,7 +22,7 @@ private:
     {
         event_type type;
         ble_transport::event radio{};
-        unsigned long requested_at = 0;
+        unsigned long timestamp = 0;
     };
     static_assert(std::is_trivially_copyable_v<link_event>);
 
@@ -38,7 +39,7 @@ public:
         {
             if (event.type == ble_transport::event_type::FOUND_PEER
                 || (event.packet & HEART_ID_MASK))
-                post({event_type::TRANSPORT, event});
+                post({event_type::TRANSPORT, event, millis()});
         })
     {
     }
@@ -102,27 +103,45 @@ private:
 
     void run()
     {
-        const auto wait = pdMS_TO_TICKS(UPDATE_INTERVAL_MS);
         update_connection(millis());
 
         for (;;)
         {
             link_event event;
-            const bool received = xQueueReceive(m_inbox, &event, wait) == pdTRUE;
-            const auto& radio = event.radio;
+            if (xQueueReceive(m_inbox, &event, wait_time(millis())) == pdTRUE)
+            {
+                // Allow timely ACKs already in the queue before checking the delivery deadline
+                int processed = 0;
+                do
+                {
+                    update_connection(millis());
+                    handle_event(event);
+                } while (++processed < INBOX_CAPACITY && xQueueReceive(m_inbox, &event, 0) == pdTRUE);
+            }
+            else
+                update_connection(millis());
 
-            // An ACK already received on the old link still counts after a disconnect
-            const bool queued_ack = received && event.type == event_type::TRANSPORT
-                && radio.type == ble_transport::event_type::PACKET
-                && radio.connection == m_connection && (radio.packet & ACK_BIT);
-            if (queued_ack)
-                accept(radio.packet);
-
-            update_connection(millis());
-            if (received && !queued_ack)
-                handle_event(event);
             update_delivery(millis());
         }
+    }
+
+    static unsigned long remaining(unsigned long elapsed, unsigned long interval)
+    {
+        return elapsed < interval ? interval - elapsed : 0;
+    }
+
+    TickType_t wait_time(unsigned long now) const
+    {
+        unsigned long wait = m_connection == NO_CONNECTION ? UPDATE_INTERVAL_MS
+            : remaining(now - m_last_rssi, UPDATE_INTERVAL_MS);
+        if (m_pending_heart)
+        {
+            wait = std::min({wait, remaining(now - m_last_tx, UPDATE_INTERVAL_MS),
+                                  remaining(now - m_sent_at, HEART_DELIVERY_TIMEOUT_MS)});
+        }
+
+        const auto ticks = pdMS_TO_TICKS(wait);
+        return wait && !ticks ? 1 : ticks;
     }
 
     void update_connection(unsigned long now)
@@ -130,13 +149,11 @@ private:
         const uint16_t connection = m_transport.connection();
         if (connection != m_connection)
         {
-            // A new connection starts a new receive history and ends any pending delivery
+            // A new connection starts a new receive history
             m_connection = connection;
             m_near = false;
             m_last_received = 0;
             m_last_rssi = now - UPDATE_INTERVAL_MS;
-            if (m_pending_heart)
-                finish_delivery(UNDELIVERED);
         }
 
         if (m_connection != NO_CONNECTION)
@@ -170,28 +187,33 @@ private:
         {
             m_sequence = (m_sequence % HEART_ID_MASK) + 1;
             m_pending_heart = m_sequence;
-            m_sent_at = event.requested_at;
+            m_pending_connection = m_connection;
+            m_sent_at = event.timestamp;
             m_last_tx = millis() - UPDATE_INTERVAL_MS;
             return;
         }
 
         const auto& radio = event.radio;
         if (radio.type == ble_transport::event_type::FOUND_PEER)
-            m_transport.connect(radio.address);
-        else if (radio.connection == m_connection && m_connection != NO_CONNECTION)
-            accept(radio.packet);
-    }
-
-    void accept(uint32_t packet)
-    {
-        const uint32_t id = packet & HEART_ID_MASK;
-        if (packet & ACK_BIT)
         {
-            if (id == m_pending_heart)
-                finish_delivery(DELIVERED);
+            m_transport.connect(radio.address);
             return;
         }
 
+        const uint32_t id = radio.packet & HEART_ID_MASK;
+        if (radio.packet & ACK_BIT)
+        {
+            // A timely ACK from the sending connection counts even after it closes
+            if (radio.connection == m_pending_connection && id == m_pending_heart
+                && event.timestamp - m_sent_at < HEART_DELIVERY_TIMEOUT_MS)
+                finish_delivery(DELIVERED);
+        }
+        else if (radio.connection == m_connection && m_connection != NO_CONNECTION)
+            accept_heart(id);
+    }
+
+    void accept_heart(uint32_t id)
+    {
         if (id != m_last_received)
         {
             if (!m_near.load())
@@ -209,7 +231,8 @@ private:
         if (!m_pending_heart)
             return;
 
-        if (!m_near.load() || now - m_sent_at >= HEART_DELIVERY_TIMEOUT_MS)
+        if (m_pending_connection != m_connection || !m_near.load()
+            || now - m_sent_at >= HEART_DELIVERY_TIMEOUT_MS)
         {
             finish_delivery(UNDELIVERED);
             return;
@@ -259,6 +282,7 @@ private:
     unsigned long m_sent_at = 0;
     unsigned long m_last_tx = 0;
     uint32_t m_sequence = 0;
+    uint16_t m_pending_connection = NO_CONNECTION;
     uint32_t m_pending_heart = 0;
     uint32_t m_last_received = 0;
 };
