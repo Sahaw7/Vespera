@@ -7,11 +7,11 @@ namespace
 {
 constexpr unsigned long SERIAL_BAUD_RATE = 115200;
 constexpr unsigned long STARTUP_DELAY_MS = 250;
-constexpr unsigned long FRAME_INTERVAL_MS = 33;
+constexpr unsigned long FRAME_INTERVAL_MS = 35;
 constexpr unsigned long DISPLAY_INTERVAL_MS = 5000;
 constexpr unsigned long DISPLAY_DIM_AFTER_MS = 3 * 60 * 1000;
-constexpr uint8_t FULL_BRIGHTNESS = 255;
-constexpr uint8_t DIM_BRIGHTNESS = 65;
+constexpr uint8_t FULL_BRIGHTNESS = 161;
+constexpr uint8_t DIM_BRIGHTNESS = 35;
 constexpr unsigned long PAIR_LED_ON_MS = 500;
 constexpr unsigned long LOVE_LED_INTERVAL_MS = 250;
 constexpr unsigned long LOVE_LED_ON_MS = 100;

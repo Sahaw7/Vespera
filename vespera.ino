@@ -2,7 +2,7 @@
 
 namespace
 {
-constexpr const char* FIRMWARE_VERSION = "v1.8";
+constexpr const char* FIRMWARE_VERSION = "v1.9";
 // Set the keychain owner name using Latin letters
 constexpr auto OWNER_BITMAP = owner_lettering::make("USER");
 
@@ -26,7 +26,7 @@ void setup()
 {
     setCpuFrequencyMhz(CPU_FREQ_MHZ);
     app.begin(FIRMWARE_VERSION, OWNER_BITMAP, PAIR_SEARCH_ENABLED, PAIR_CODE, BLE_ROLE);
-}
+} 
 
 void loop()
 {

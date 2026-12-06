@@ -20,6 +20,8 @@ display::display() : m_display(U8G2_R0, U8X8_PIN_NONE)
 void display::begin()
 {
     m_display.begin();
+    // Turn the display back on after setting VCOM
+    m_display.sendF("ca", 0xD9, 0x24);
 }
 
 void display::set_brightness(uint8_t value)
