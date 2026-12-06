@@ -2,6 +2,10 @@
 
 <p align="center"><em>For two hearts that found each other</em></p>
 
+<p align="center">
+  <a href="README.ru.md"><img src="images/readme-ru.svg" width="156" height="36" alt="Читать на русском"></a>
+</p>
+
 <p align="center"><img src="images/paired-hearts.png" width="104" alt=""></p>
 
 <p align="center">

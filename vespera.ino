@@ -13,7 +13,7 @@ constexpr bool PAIR_SEARCH_ENABLED = true;
 constexpr uint32_t PAIR_CODE = 0xA734B52D;
 
 // Flash one keychain as KEYCHAIN_A and the other as KEYCHAIN_B
-constexpr ble_role BLE_ROLE = ble_role::KEYCHAIN_B;
+constexpr ble_role BLE_ROLE = ble_role::KEYCHAIN_A;
 
 // ESP32-S3 supports 80, 160 and 240 MHz from the PLL
 // Use 80 MHz to reduce CPU power consumption
